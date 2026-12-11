@@ -1,0 +1,19 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+# sliced output (regenerate from 3MF)
+*.gcode
+*.gcode.3mf
+*.bgcode
+# python
+__pycache__/
+*.pyc
+# Fusion temp / backups
+*.f3d.bak
+~$*
+# Fusion binaries (source of truth is the Fusion cloud doc; snapshots stay local)
+*.f3d
+*.f3z

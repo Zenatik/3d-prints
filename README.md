@@ -5,6 +5,7 @@ Zenatik's 3D-printed projects: designs, generator scripts, CAD snapshots and pri
 | Project | Status | Notes |
 |---|---|---|
 | [coin-track](projects/coin-track/) | Test print v4 (2-lane, 10 high) | Modular Connect-4-style coin columns for the chore economy |
+| [coin-bank-v7](projects/coin-bank-v7/) | Final (joinery rework 2026-12-12 untested) | Vault-styled chore-coin bank: cartridges, coin runs, two-key vault drawer |
 
 - `projects/<name>/prints/` holds **final** print files.
 - `artifacts/test-prints/<name>/<date>_<desc>/` holds **test** prints (disposable).

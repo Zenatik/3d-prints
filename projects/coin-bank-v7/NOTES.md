@@ -1,0 +1,25 @@
+# coin-bank-v7: design log
+
+Earlier history (v5 → v7: v6 cartridges merged, vault +48 mm, keys A–Z, brick joints, VAULT face repair) is in `docs/handoff-2026-12-07.md`.
+
+## 2026-12-12: glueless joinery
+- **Problem:** the run block, decks and plinth only located with V-ridges, so they needed glue. The door frame used diamond pegs. The spine had a dovetail at the front end only.
+- **Run block ↔ plinth:** the V-ridges at y = ±44 were replaced by 45° sliding dovetails.
+  - Male on the plinth: neck 3.0 at z 60.6, flare to 6.0, 45° peak to z 65.1, x −112 → 134.6.
+  - Female in the run block, 0.2 clr, open at the back, closed front end = stop.
+- **Door frame:** the pegs were removed and the sockets filled.
+  - Vertical 45° rails at y = ±39.5: neck 3.0, flare to 7.0, peak to x −114.5. Two segments, z 18.5–58.5 and 76.5–100.5.
+  - Grooves (0.2 clr) run from z 17.5 up through the run block top, so the door frame drops in from above.
+- **Decks:** 1.2 mm 45° V-notch on both long edges. The run block gets lips (strip + wedge, 0.2 clr), x −113 → 134.6.
+- **Spine back end:** male dovetail mirrored from the front, plus a matching groove in the back facade, open at the bottom (z 15 → 213.5).
+- **Checks:**
+  - Zero interference vs plinth, run block, decks, door frame, facades, roof, vault drawer, U-frames, H modules.
+  - Locks verified: 0.5 mm shifts are blocked.
+
+## 2026-12-12: deck trims + roof tenons
+- **Deck end trims**, front and back, both decks (L and R are the same part rotated 180°, still print ×2).
+  - 7 mm along x, out to |y| = 47, z 104.9–109.6.
+  - 45° chamfers on the outer top edge and on the edge facing the cartridges.
+  - Underside channel |y| 35.4–39 up to z 108 clears the run block lip, so the deck can slide in from the back. Slide path checked at 6 offsets.
+- **Roof:** 3 mm pegs (snapped on the first print) → 2 tenons 16 × 4 × 4 mm with 0.8 lead-in chamfers. The spine gets slots 16.4 × 4.4 (0.2 clr).
+- **Changed parts, re-exported 3MF/STL/STEP:** 10 Deck, 14 Roof, 20 Plinth, 21 Run block, 22 Spine, 24 Back facade, 31 Door frame.

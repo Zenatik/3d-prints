@@ -13,9 +13,9 @@ Grams at 100% infill (PLA); use the infill guidance below.
 14 Roof                        x1   215 g     upside down, top on bed   [CHANGED: tenons]
 20 Plinth + housing            x1  1599 g     as modeled                [CHANGED: dovetails]
 21 Run block                   x1  1267 g     as modeled                [CHANGED: dovetail grooves, deck lips, door grooves]
-22 Spine                       x1   506 g     as modeled (upright)      [CHANGED: back dovetail, tenon slots, thickened faces 2026-12-13]
+22 Spine                       x1   505 g     as modeled (upright)      [CHANGED: back dovetail (short, 2026-12-14), tenon slots, thickened faces]
 23 Front facade                x1   212 g
-24 Back facade                 x1   287 g                               [CHANGED: spine groove]
+24 Back facade                 x1   289 g                               [CHANGED: spine keyhole groove, solid lip 2026-12-14]
 30 Vault drawer                x1    47 g
 31 Door frame                  x1    40 g                               [CHANGED: dovetail rails]
 32 Portcullis bars, 33/34 Rack bolts, 35-37 Lock plugs C/T/H, 38-40 Keys C/T/H
@@ -24,6 +24,6 @@ Lock plugs + keys A-Z/  - plug + key for every other letter
 
 Infill: Roof 10-15% gyroid; Run block + Plinth 15-20% gyroid; 3 walls everywhere (0.7 mm V brick joints need >=1.2 mm skin).
 Assembly: plinth -> run block (slide from back) -> door frame (drop from top, BEFORE decks) -> decks (slide from back)
-          -> spine -> front facade, back facade (slide down) -> roof, U-frames, cartridges, top caps.
+          -> spine -> front facade (slide down) -> back facade (hold ~90 mm up, push in, slide down) -> roof, U-frames, cartridges, top caps.
 Tuning: all sliding dovetails are 0.2 mm/flank; the run block + deck slides are ~250 mm long. If they bind,
         open the groove side first.

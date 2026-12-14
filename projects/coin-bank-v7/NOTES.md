@@ -39,3 +39,19 @@ Earlier history (v5 → v7: v6 cartridges merged, vault +48 mm, keys A–Z, bric
   - Spine drop path clear at 3/20/60/110 mm.
   - Every frame blocked by the spine when pushed 0.6 mm toward it.
 - **Spine mass:** ~366 g → ~506 g at 100% infill. Re-exported `22 Spine` (3MF/STL/STEP).
+
+## 2026-12-14: back facade lip solid again, keyhole entry for the spine dovetail
+- **Problem:** the full-height spine groove (open at the bottom) cut a hole through the back facade's wallet-opening lip.
+- **Why it was there:** the back facade drops ~90 mm onto the plinth/run block dovetails, so a 103 mm spine male needed a channel the whole way down.
+- **Spine:** back male shortened to z 175–212.7 (~38 mm), 45° bottom. The front dovetail is unchanged.
+- **Back facade:**
+  - The old groove is filled (lip and wall below z 84 solid).
+  - A straight entry pocket at z 84–124.5 (x to 137.6, y ±4.8) takes the male when the facade is held 90 mm up.
+  - A dovetail-profile channel runs up to the 45° female at z 175–213.5. All of it is hidden behind the spine end and run block.
+- **Install:** hold the back facade ~90 mm up (bottom just above the run block), push in, slide down.
+- **Checks:**
+  - Zero clashes.
+  - Clear along the push-in path (dx 1–20 at dz 90) and the slide-down path (dz 0–90).
+  - Facade pulled back 0.5 mm off the spine is blocked.
+- **Option:** the male can start as low as ~z 165 for more engagement. Below that, the entry pocket reaches the wallet opening.
+- Re-exported 22 Spine and 24 Back facade (3MF/STL/STEP).

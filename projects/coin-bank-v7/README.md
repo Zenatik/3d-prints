@@ -19,7 +19,7 @@ Bank-vault styled chore-coin bank, one per kid.
 | Door frame → plinth + run block (vault wall) | 2× vertical 45° dovetail rails (y = ±39.5), groove spans the plinth/run block seam | drop in from the top |
 | Decks → run block | V-notched deck edges + 45° run block lips (1.2 mm) | slide in from the back |
 | Deck end trims | trim strip at both ends of each deck; covers the door-frame groove; notched to ride over the lips | part of the deck |
-| Spine → facades | 45° male dovetail on both ends; facade grooves open at the bottom | facades slide down over the spine |
+| Spine → facades | 45° male dovetail on both ends. Front: full height, facade groove open at the bottom. Back: 38 mm male (z 175–212.7), keyhole entry pocket in the back facade, so the wallet lip stays solid | front facade slides down; back facade: hold 90 mm up, push in, slide down |
 | Back facade → plinth + run block | vertical dovetails (original) | slide down |
 | U-frames ↔ spine | spine faces thickened to y = ±7.4 above the decks, so the frame lips bear on it after 0.4 mm (frame body stays clear) | spine drops in last |
 | Roof → spine | 2× tenon 16 × 4 × 4 mm into slots (0.2 clr), replaced 3 mm pegs that snapped | drop on |
@@ -30,7 +30,7 @@ Bank-vault styled chore-coin bank, one per kid.
 3. Door frame (down from the top; must go **before** the decks)
 4. Decks (slide from the back)
 5. Spine
-6. Front facade, then back facade (slide down)
+6. Front facade (slide down), then back facade (hold ~90 mm up, push in, slide down)
 7. Roof, U-frames, cartridges, top caps
 
 ## Print files

@@ -21,6 +21,7 @@ Bank-vault styled chore-coin bank, one per kid.
 | Deck end trims | trim strip at both ends of each deck; covers the door-frame groove; notched to ride over the lips | part of the deck |
 | Spine → facades | 45° male dovetail on both ends; facade grooves open at the bottom | facades slide down over the spine |
 | Back facade → plinth + run block | vertical dovetails (original) | slide down |
+| U-frames ↔ spine | spine faces thickened to y = ±7.4 above the decks, so the frame lips bear on it after 0.4 mm (frame body stays clear) | spine drops in last |
 | Roof → spine | 2× tenon 16 × 4 × 4 mm into slots (0.2 clr), replaced 3 mm pegs that snapped | drop on |
 
 **Assembly order:**

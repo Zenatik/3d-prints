@@ -13,7 +13,7 @@ Grams at 100% infill (PLA); use the infill guidance below.
 14 Roof                        x1   215 g     upside down, top on bed   [CHANGED: tenons]
 20 Plinth + housing            x1  1599 g     as modeled                [CHANGED: dovetails]
 21 Run block                   x1  1267 g     as modeled                [CHANGED: dovetail grooves, deck lips, door grooves]
-22 Spine                       x1   366 g     as modeled (upright)      [CHANGED: back dovetail, tenon slots]
+22 Spine                       x1   506 g     as modeled (upright)      [CHANGED: back dovetail, tenon slots, thickened faces 2026-12-13]
 23 Front facade                x1   212 g
 24 Back facade                 x1   287 g                               [CHANGED: spine groove]
 30 Vault drawer                x1    47 g

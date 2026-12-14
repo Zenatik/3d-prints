@@ -23,3 +23,19 @@ Earlier history (v5 → v7: v6 cartridges merged, vault +48 mm, keys A–Z, bric
   - Underside channel |y| 35.4–39 up to z 108 clears the run block lip, so the deck can slide in from the back. Slide path checked at 6 offsets.
 - **Roof:** 3 mm pegs (snapped on the first print) → 2 tenons 16 × 4 × 4 mm with 0.8 lead-in chamfers. The spine gets slots 16.4 × 4.4 (0.2 clr).
 - **Changed parts, re-exported 3MF/STL/STEP:** 10 Deck, 14 Roof, 20 Plinth, 21 Run block, 22 Spine, 24 Back facade, 31 Door frame.
+
+## 2026-12-13: spine backs up the U-frame lips
+- **Problem:** there was a ~4 mm gap between the spine (|y| 5.2) and the U-frame backs. Pressing the swing bar pushed the frames sideways into that gap.
+- **Tried and reverted:**
+  - Ribs on the frame posts.
+  - Ribs on the spine at the posts. These forced the spine to go in before the frames.
+- **Final:** the spine faces are thickened to |y| 7.4 from z 107.6 to 212.3, on both sides. The interior void is untouched.
+  - The frame upper and lower lips (|y| 7.8) now bear on the spine after 0.4 mm. The frame body stays 1.8 mm off.
+  - Below z 107.6 the spine is still 10.4 wide, so it fits the run block slot and the deck inner lips.
+  - The underside step is 45°, so the spine still prints upright.
+- **Assembly order unchanged:** frames into decks → decks slide into the run block → spine drops in last.
+- **Checks:**
+  - Zero clashes with frames, cartridges, decks, top caps, roof, facades and run block.
+  - Spine drop path clear at 3/20/60/110 mm.
+  - Every frame blocked by the spine when pushed 0.6 mm toward it.
+- **Spine mass:** ~366 g → ~506 g at 100% infill. Re-exported `22 Spine` (3MF/STL/STEP).

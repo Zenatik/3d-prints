@@ -63,3 +63,8 @@ Earlier history (v5 → v7: v6 cartridges merged, vault +48 mm, keys A–Z, bric
 - **Front:** flat, no inner pull lip. Fingers hook over the rim.
 - **Checks:** no new clashes; pull-out path clear to 134 mm (portcullis off); 1 body.
 - Re-exported 30 Vault drawer (3MF/STL/STEP), ~47 g @100%.
+
+## 2026-12-15: rack bolts 0.75 mm longer
+- Both rack bolts (kid and parent side) lengthened 0.75 mm at the inner tip, the end that reaches over the portcullis. Portcullis overlap is now 2.95 mm (was 2.2 mm). The outer end, rack teeth and cross-section are unchanged.
+- **Checks:** no new clashes; locked, the portcullis can't lift; with the bolt slid back 4 mm, it lifts clear; the door-frame channel still has room for that travel; 1 body each.
+- Re-exported 33/34 Rack bolt kid/parent side (3MF/STL/STEP).

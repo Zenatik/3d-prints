@@ -34,7 +34,7 @@ Bank-vault styled chore-coin bank, one per kid.
 7. Roof, U-frames, cartridges, top caps
 
 ## Print files
-`prints/` holds every part as **3MF + STL**, plus **STEP** for the parts changed on 2026-12-12. The older parts were exported as 3MF only, so their STLs are converted from those 3MFs. See `prints/README.txt`.
+`prints/` holds every part as **3MF + STL**, plus **STEP** for the parts changed since 2026-12-12. The older parts were exported as 3MF only, so their STLs are converted from those 3MFs. See `prints/README.txt`.
 
 **Orientation:** files are in **model orientation**, as the original release was. The filename says how to print when it isn't obvious (e.g. Roof "UPSIDE DOWN, top on bed"). This is an exception to the repo rule; re-export in print orientation on the next full re-release.
 

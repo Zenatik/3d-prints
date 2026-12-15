@@ -1,6 +1,6 @@
 coin bank v7 - print files (release 2026-12-12)
 Model orientation; the filename gives the print orientation where it matters. Formats: 3MF + STL for every part;
-STEP also for the parts changed 2026-12-12 (10, 14, 20, 21, 22, 24, 31). Older STLs were converted from their 3MFs.
+STEP also for the parts changed since 2026-12-12 (10, 14, 20, 21, 22, 24, 30, 31, 33, 34). Older STLs were converted from their 3MFs.
 Grams at 100% infill (PLA); use the infill guidance below.
 
 01 Cartridge module            x20   10.6 g   upright

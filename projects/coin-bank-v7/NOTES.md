@@ -55,3 +55,11 @@ Earlier history (v5 → v7: v6 cartridges merged, vault +48 mm, keys A–Z, bric
   - Facade pulled back 0.5 mm off the spine is blocked.
 - **Option:** the male can start as low as ~z 165 for more engagement. Below that, the entry pocket reaches the wallet opening.
 - Re-exported 22 Spine and 24 Back facade (3MF/STL/STEP).
+
+## 2026-12-15: vault drawer finger pull
+- **Problem:** the old top notch (24 × 5.7 mm) left no room for a finger. The drawer top sits 0.4 mm under the run block, and the drawer has no lip, so it was hard to pull.
+- **New notch:** 28 mm wide, ~14 mm deep (z 46 → top), through the 3 mm lattice wall (x −120…−117), 4 mm 45° bottom corners.
+- **Rim:** a solid 2 mm rim follows the notch outline, including the 45° corners, and is flush front and back with the diamond lattice. It closes the lattice cleanly; the corner lattice tips are filled so there are no slits.
+- **Front:** flat, no inner pull lip. Fingers hook over the rim.
+- **Checks:** no new clashes; pull-out path clear to 134 mm (portcullis off); 1 body.
+- Re-exported 30 Vault drawer (3MF/STL/STEP), ~47 g @100%.

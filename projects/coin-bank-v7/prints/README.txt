@@ -16,7 +16,7 @@ Grams at 100% infill (PLA); use the infill guidance below.
 22 Spine                       x1   505 g     as modeled (upright)      [CHANGED: back dovetail (short, 2026-12-14), tenon slots, thickened faces]
 23 Front facade                x1   212 g
 24 Back facade                 x1   289 g                               [CHANGED: spine keyhole groove, solid lip 2026-12-14]
-30 Vault drawer                x1    47 g
+30 Vault drawer                x1    47 g                               [CHANGED: finger-pull notch + rim 2026-12-15]
 31 Door frame                  x1    40 g                               [CHANGED: dovetail rails]
 32 Portcullis bars, 33/34 Rack bolts, 35-37 Lock plugs C/T/H, 38-40 Keys C/T/H
 41 / 42 Name plates COLE / TATE (white, glue in)

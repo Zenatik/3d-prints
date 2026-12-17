@@ -30,6 +30,8 @@
 coin_type = "3part"; // [1part:1-part single body, 2part:2-part ring+tail + head, 3part:3-part tail + ring + head]
 // Which part to output (all = every part of this coin type laid out for printing)
 part = "all"; // [all, ring, head, tail, ringtail, coin]
+// 3-part only. "no" = a "no" ring: circle plus a slanted cross bar that clears a raised head design
+ring_style = "standard"; // [standard:Standard ring, no:"No" ring (circle + slash)]
 // print = laid out flat for printing, assembly = exploded preview
 view = "print"; // [print, assembly]
 
@@ -42,6 +44,11 @@ disk_thickness = 0;      // [0:0.05:1.2]
 design_depth = 0.5;      // [0.2:0.05:0.8]
 // Perimeter wall around a raised 3-part tail (raised heads always have a rim, so one ring fits all heads)
 stiffening_ring = false;
+
+/* [Field texture] */
+// Fine engraved pattern on the flat background (not on the art or rim). Gives silk PLA edges to shine; do not iron it. Set head and tail separately.
+head_texture = "none"; // [none:None, crosshatch:Cross-hatch, radial:Radial rays, rings:Concentric rings, snowflakes:Snowflakes, ribbon:Wavy ribbon, stars:Stars, plaid:Plaid, pine:Pine branches]
+tail_texture = "none"; // [none:None, crosshatch:Cross-hatch, radial:Radial rays, rings:Concentric rings, snowflakes:Snowflakes, ribbon:Wavy ribbon, stars:Stars, plaid:Plaid, pine:Pine branches]
 
 /* [Head (front)] */
 head_type = "sunburst";  // [text:Text, svg:SVG file, sunburst:Sunburst, none:None]
@@ -71,6 +78,31 @@ k_back_rim_width = 1.6;
 k_fit_clearance = 0.1;
 k_snap_interference = 0.16;
 k_snap_axial_play = 0;     // 0 = no click
+// field texture
+k_tex_depth = 0.15;        // groove depth (1-2 layers)
+k_tex_width = 0.5;         // groove width at the surface (V shape)
+k_tex_pitch = 0.9;         // distance between grooves
+k_tex_angle = 45;          // cross-hatch angle (second set is 90 deg to it)
+k_tex_margin = 0.3;        // smooth gap kept around the art
+k_tex_edge = 0.4;          // smooth band kept at the field edge
+k_flake_pitch = 5.0;       // snowflake spacing (centre to centre)
+k_flake_arm = 1.9;         // snowflake arm length
+k_flake_width = 0.4;       // snowflake line width
+k_wave_amp = 0.9;          // ribbon wave height
+k_wave_len = 5.0;          // ribbon wave length
+k_wave_pitch = 1.6;        // distance between ribbon lines
+k_star_pitch = 4.5;        // star spacing
+k_star_size = 1.7;         // star point length
+k_plaid_pitch = 4.0;       // plaid band spacing (wide lines every pitch, fine lines between)
+k_pine_pitch = 6.0;        // pine branch spacing along the stem
+k_pine_len = 2.6;          // pine needle length
+// "no" ring
+k_no_lip_width = 3;        // radial width of the front lip
+k_no_lip_t = 0.7;          // lip height above the head top
+k_no_bar_t = 0.5;          // cross bar thickness (hangs down from the lip top)
+k_no_bar_w = 3;            // cross bar width
+k_no_bar_angle = 45;       // slash angle, degrees (45 = "/")
+k_no_bar_clearance = 0.15; // gap left around a raised head design under the bar
 k_tail_side_clearance = 0.05; // 3-part tail centering (raise to 0.10 if too hard to press in)
 k_tail_top_chamfer = 0.2;
 k_disk_gap = 0.1;          // axial slack added to disk_thickness
@@ -145,6 +177,14 @@ HEAD = [[0, zfi], [Rr - c, zfi], [Rf, zfi + sd], [Rf, zft - sd], [Rr - c, zft], 
 P3R  = concat([[Rl + k_inner_chamfer, 0]], outer, front, bore, [[Rm, zl], [Rl, zl], [Rl, k_inner_chamfer]]);
 TAIL = [[0, zl], [Rt, zl], [Rto, zl + lead], [Rto, zfd - k_tail_top_chamfer], [Rto - k_tail_top_chamfer, zfd], [0, zfd]];
 
+// "no" ring: lip on the front, parts go in from the back, ridge at the bottom
+Rn   = Ro - k_no_lip_width;
+zNt  = zft + k_no_lip_t;                 // lip / bar top
+zNr  = zl + c - k_snap_axial_play;       // ridge top
+P3N  = [[Rn + k_inner_chamfer, zNt], [Ro - k_edge_chamfer, zNt], [Ro, zNt - k_edge_chamfer],
+        [Ro, k_bottom_edge_chamfer], [Ro - k_bottom_edge_chamfer, 0], [Rr + k_inner_chamfer, 0], [Rr, k_inner_chamfer],
+        [Rr, zNr], [Rm, zNr + Rm - Rr], [Rm, zft], [Rn, zft], [Rn, zNt - k_inner_chamfer]];
+
 // ---------------- text on an arc --------------------------------------
 CHARS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
 WIDTHS = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
@@ -204,6 +244,91 @@ module back_art_2d() mirror([1, 0]) {
     if (tail_type == "svg") face_svg_2d(Ut, tail_max_r, tail_svg);
 }
 
+// ---------------- field texture (V-grooves) ------------------------------
+// one V-groove along x, centred, top at z = 0, bottom at -k_tex_depth
+module vgroove(len) rotate([90, 0, 90]) linear_extrude(len, center = true)
+    polygon([[-k_tex_width / 2, 0], [0, -k_tex_depth], [k_tex_width / 2, 0], [k_tex_width / 2, eps], [-k_tex_width / 2, eps]]);
+// one groove stroke between two points (V trough, rounded ends)
+module stroke(a, b, w) hull() for (p = [a, b]) translate([p[0], p[1], -k_tex_depth])
+    cylinder(h = k_tex_depth + eps, r1 = 0.02, r2 = w / 2, $fn = 12);
+module snowflake(L, w) {
+    for (i = [0 : 5]) rotate(i * 60) {
+        stroke([0, 0], [L, 0], w);
+        for (s = [-1, 1]) stroke([0.55 * L, 0], [0.55 * L + 0.42 * L * cos(60), s * 0.42 * L * sin(60)], w);
+    }
+}
+module star(R, w) {  // 5-point outlined star
+    pts = [for (i = [0 : 4]) [R * cos(90 + i * 144), R * sin(90 + i * 144)]];
+    for (i = [0 : 4]) stroke(pts[i], pts[(i + 1) % 5], w);
+}
+module sparkle(R, w) { for (a = [0, 90]) rotate(a) stroke([-R, 0], [R, 0], w); for (a = [45, 135]) rotate(a) stroke([-R * 0.5, 0], [R * 0.5, 0], w); }
+module tex_grooves(R, kind) {
+    p = k_tex_pitch;
+    if (kind == "stars") {
+        q = k_star_pitch; rows = ceil(R / (q * 0.866)) + 1;
+        for (j = [-rows : rows]) for (i = [-ceil(R / q) - 1 : ceil(R / q) + 1])
+            translate([(i + (abs(j) % 2) * 0.5) * q, j * q * 0.866, 0])
+                if ((i + j) % 2 == 0) rotate(((i * 7 + j * 3) % 5) * 14) star(k_star_size, k_tex_width);
+                else sparkle(k_star_size * 0.6, k_tex_width * 0.8);
+    }
+    if (kind == "plaid") {
+        q = k_plaid_pitch; n = ceil(R / q) + 1;
+        for (a = [0, 90]) rotate(a) for (i = [-n : n]) {
+            translate([0, i * q, 0]) vgroove(2 * R + 1);
+            translate([0, i * q + q / 2 - 0.4, 0]) vgroove(2 * R + 1);
+            translate([0, i * q + q / 2 + 0.4, 0]) vgroove(2 * R + 1);
+        }
+    }
+    if (kind == "pine") {
+        L = k_pine_len; sx = 2 * L * 0.8 + 1.0;
+        for (i = [-ceil(R / sx) - 1 : ceil(R / sx) + 1]) translate([i * sx, 0, 0]) {
+            stroke([0, -R - 1], [0, R + 1], k_tex_width);
+            for (y = [-R - k_pine_pitch : k_pine_pitch / 3 : R + k_pine_pitch]) for (m = [-1, 1])
+                stroke([0, y], [m * L * 0.8, y - L * 0.7], k_tex_width * 0.8);
+        }
+    }
+    if (kind == "snowflakes") {
+        q = k_flake_pitch; rows = ceil(R / (q * 0.866)) + 1;
+        for (j = [-rows : rows]) for (i = [-ceil(R / q) - 1 : ceil(R / q) + 1])
+            translate([(i + (abs(j) % 2) * 0.5) * q, j * q * 0.866, 0])
+                rotate(((i + j) % 2 == 0) ? 0 : 30) snowflake(k_flake_arm * (((i + j) % 2 == 0) ? 1 : 0.8), k_flake_width);
+    }
+    if (kind == "ribbon") {
+        n = ceil(1.5 * R / k_wave_pitch); step = k_wave_len / 12;
+        rotate(-30) for (i = [-n : n]) for (x = [-R - k_wave_len : step : R + k_wave_len])
+            stroke([x, i * k_wave_pitch + k_wave_amp * sin(360 * x / k_wave_len)],
+                   [x + step, i * k_wave_pitch + k_wave_amp * sin(360 * (x + step) / k_wave_len)], k_tex_width);
+    }
+    if (kind == "crosshatch") {
+        n = ceil(R / p);
+        for (a = [k_tex_angle, k_tex_angle + 90]) rotate(a) for (i = [-n : n]) translate([0, i * p, 0]) vgroove(2 * R + 1);
+    }
+    if (kind == "radial") {
+        r0 = 0.25 * R;
+        n = max(12, ceil(2 * PI * R * 0.6 / p));
+        for (i = [0 : n - 1]) rotate(i * 360 / n) translate([(r0 + R) / 2, 0, 0]) vgroove(R - r0 + 1);
+    }
+    if (kind == "rings")
+        for (r = [p : p : R]) rotate_extrude()
+            polygon([[r - k_tex_width / 2, 0], [r, -k_tex_depth], [r + k_tex_width / 2, 0], [r + k_tex_width / 2, eps], [r - k_tex_width / 2, eps]]);
+}
+// Cut the texture into a face at height z0 inside radius R, leaving the art (children) and its margin smooth.
+// down = true for a face that points down (the back): the grooves go up into the part.
+module tex_cut(R, z0, kind, down = false) {
+    if (kind != "none" && R > 1) translate([0, 0, z0]) mirror([0, 0, down ? 1 : 0]) intersection() {
+        translate([0, 0, -k_tex_depth - 0.05]) linear_extrude(k_tex_depth + 0.1)
+            difference() { circle(r = R); if (k_tex_margin >= 0) offset(delta = k_tex_margin) children(); }
+        translate([0, 0, 0]) tex_grooves(R, kind);
+    }
+}
+// field radius and height of each face
+head_field_r = Rr - c - k_tex_edge - (head_raised ? k_wall_width : 0);
+head_field_z = head_raised ? zfld : zft;
+module head_tex() tex_cut(head_field_r, head_field_z, head_texture) head_art_2d();
+module coin_head_tex() tex_cut(Rr - k_tex_edge, head_field_z, head_texture) head_art_2d();    // 1-part: no raised rim
+module back_tex_body() tex_cut(Rl - 0.5, tail_raised ? zl : 0, tail_texture, true) back_art_2d();    // 1/2-part back
+module back_tex_tail() tex_cut(tail_max_r - 0.2, tail_raised ? zl : k_recess, tail_texture, true) back_art_2d();    // 3-part tail
+
 // ---------------- 3D helpers -------------------------------------------
 module rev(p) rotate_extrude() polygon(p);
 module annulus(ri, ro, z0, h) translate([0, 0, z0]) linear_extrude(h) difference() { circle(r = ro); circle(r = ri); }
@@ -223,7 +348,7 @@ module raise_down(z0, h) translate([0, 0, z0 - h]) linear_extrude(h + eps) child
 
 // Back of a 1-part / 2-part body: flat for engraving, or recessed with a raised design
 module back_body(p) {
-    difference() { rev(p); if (tail_raised && tail_type != "none") translate([0, 0, -eps]) cylinder(r = Rl, h = zl + eps); }
+    difference() { rev(p); if (tail_raised && tail_type != "none") translate([0, 0, -eps]) cylinder(r = Rl, h = zl + eps); back_tex_body(); }
     if (tail_raised && tail_type != "none") raise_down(zl, design_depth) back_art_2d();
 }
 module back_cut() { if (!tail_raised) engrave_up(0, design_depth) back_art_2d(); }
@@ -237,6 +362,7 @@ module coin_1part() difference() {
     union() { back_body(P1); head_add(); }
     head_cut();
     back_cut();
+    coin_head_tex();
 }
 module ringtail_2part() difference() { back_body(P2RT); back_cut(); }
 module head() difference() {
@@ -249,9 +375,18 @@ module head() difference() {
         head_add();
     }
     head_cut();
+    head_tex();
 }
-module ring_3part() rev(P3R);
-module tail_3part() {
+// Cross bar; where a raised head design would touch it, the design (grown by the clearance) is cut out of its underside.
+module no_bar() difference() {
+    translate([0, 0, zNt - k_no_bar_t]) linear_extrude(k_no_bar_t)
+        rotate(k_no_bar_angle) square([2 * (Rn + 1), k_no_bar_w], center = true);
+    if (head_raised && head_type != "none")
+        translate([0, 0, zfld - eps]) linear_extrude(design_depth + k_no_bar_clearance + eps)
+            offset(delta = k_no_bar_clearance) head_art_2d();
+}
+module ring_3part() { if (ring_style == "no") { rev(P3N); no_bar(); } else rev(P3R); }
+module tail_3part() difference() {
     if (!tail_raised) difference() {
         union() { rev(TAIL); translate([0, 0, k_recess]) cylinder(r = U3, h = design_depth + eps); }
         if (tail_type != "none") engrave_up(k_recess, design_depth) back_art_2d();
@@ -260,6 +395,7 @@ module tail_3part() {
         raise_down(zl, design_depth) back_art_2d();
         if (ring_on) annulus(U3 - k_wall_width, U3, k_recess, design_depth + eps);
     }
+    back_tex_tail();
 }
 
 // ---------------- print orientation ------------------------------------

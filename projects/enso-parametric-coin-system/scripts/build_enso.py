@@ -1,23 +1,36 @@
-# build_enso.py - Enso Parametric Coin System, live-linked Fusion build
-# Run with the Fusion MCP `script` tool. Builds a design whose dimensions are bound to user
-# parameters, so editing coin_diameter, coin_thickness, design_depth, head/tail diameter or the
-# text lines changes the coins immediately. Mirrors scripts/enso_parametric_coin_system.scad.
+# build_enso.py - Enso Parametric Coin System: live-linked Fusion build, one coin type per document.
+# Run with the Fusion MCP `script` tool (exec this file, then call run). Opens a NEW unsaved document; never saves.
 #
-# Fusion cannot switch geometry from a parameter, so every design type and style that can be
-# printed exists as its own body (pick the ones you want, hide or export the rest):
-#   1_PART_single          coin_<head>_<back>           9  (raised head, engraved back)
-#   2_PART_ringtail_head   ringtail_<back> 3 + head_<type>_raised 3
-#   3_PART_tail_ring_head  ring, head_<type>_<style> 6, tail_<type>_<style> 6, addon_tail_ring
+# Pick COIN_TYPE and the art options below, then run. Only the art you pick is built, so a coin is about
+# 25-40 timeline items. Dimensions, text lines, SVG size and the texture settings stay live Fusion
+# parameters; to change the ART TYPE (text / svg / sunburst) run the script again.
+#   1part  one body `coin` (raised head, engraved back)
+#   2part  `ringtail` (ring + tail in one) and a raised `head`
+#   3part  `ring`, `head`, `tail` (+ `addon_tail_ring` stiffening ring for a raised tail)
 # One ring fits every head: raised heads are the engraved head's plate with the field sunk inside a
-# k_wall_width rim. addon_tail_ring = optional stiffening wall for a raised tail, as its own body.
-# types: text, svg, sunburst.  The SVG files (head_svg, tail_svg) are read when this script runs;
-# their size is then live (head_diameter / tail_diameter), the artwork itself is fixed.
+# k_wall_width rim. The SVG files (head_svg, tail_svg) are read when this script runs; their size is then
+# live (head_diameter / tail_diameter), the artwork itself is fixed.
+# Field texture = cross-hatch for ironed PLA Silk: two cuts per face (TEX_cut_<face>_A / _B).
+# Suppress those features to switch a face's texture off.
 #
 #   user parameters (no prefix) - edit; fixed k_ - tuned from test prints; calculated c_ - formulas.
-# Never saves the document. TARGET = 'new' opens an unsaved document, 'active' rebuilds in place.
+#
+# Options (edit here or set before calling run):
+COIN_TYPE = '3part'      # '1part', '2part' or '3part'
+HEAD_TYPE = 'sunburst'   # text, svg, sunburst or None (plain)
+BACK_TYPE = 'text'       # text, svg, sunburst or None (the tail art)
+HEAD_STYLE = 'raised'    # 3-part only: 'raised' or 'engraved' (1/2-part heads are always raised)
+TAIL_STYLE = 'engraved'  # 3-part only: 'engraved' or 'raised' (raised adds the stiffening ring)
+HEAD_TEXTURE = True      # cross-hatch on the head face
+BACK_TEXTURE = True      # cross-hatch on the back / tail
+PARAMS = {}              # optional parameter overrides, e.g. {'head_diameter': '24 mm', 'head_text_top': "'ONE'"}
+DEPTH = {'A': 'k_tex_depth', 'B': 'k_tex_depth'}
+# B uses a slightly different wall angle: identical angles make the crossing groove walls coincide,
+# and Fusion fails the second cut.
+TAPER = {'A': '-c_tex_taper', 'B': '-(c_tex_taper - 4 deg)'}
+
 import adsk.core, adsk.fusion, math, os
 
-TARGET = 'new'
 VI = adsk.core.ValueInput
 P3 = adsk.core.Point3D.create
 EPS = '0.01 mm'
@@ -426,15 +439,119 @@ def back_art_engraved(b, body, dtype, tag):
     b.apply(body.name, 'tail', dtype, '-' + EPS, 'design_depth + ' + EPS, tag, True, True, 'BACK_art_cut_' + tag)
 
 
+TEX_FIXED = [
+    ('k_tex_depth', '0.15 mm', 'mm', 'Field texture groove depth (1-2 layers)'),
+    ('k_tex_width', '0.5 mm', 'mm', 'Field texture groove width at the surface'),
+    ('k_tex_flat', '0.05 mm', 'mm', 'Field texture groove width at the bottom'),
+    ('k_tex_pitch', '0.9 mm', 'mm', 'Field texture groove spacing'),
+    ('k_tex_edge', '0.4 mm', 'mm', 'Smooth band kept at the head field edge'),
+]
+TEX_CALC = [
+    ('c_tex_r_head_1p', 'c_r_ridge - k_tex_edge', 'mm', 'Texture radius, 1-part front'),
+    ('c_tex_r_back', 'c_r_lip - 0.5 mm', 'mm', 'Texture radius, back'),
+    ('c_tex_r_head_raised', 'c_r_ridge - k_fit_clearance - k_tex_edge - k_wall_width', 'mm', 'Texture radius, raised head (2/3-part)'),
+    ('c_tex_r_head_eng', 'c_r_ridge - k_fit_clearance - k_tex_edge', 'mm', 'Texture radius, engraved head (3-part)'),
+    ('c_tex_r_tail', 'c_tail_max_r - 0.2 mm', 'mm', 'Texture radius, 3-part tail'),
+    ('c_tex_n', '2 * ceil(c_head_max_r / k_tex_pitch) + 1', '', 'Number of texture grooves per direction'),
+    ('c_tex_taper', 'atan((k_tex_width - k_tex_flat) / (2 * k_tex_depth))', 'deg', 'Groove side taper'),
+]
+
+
+def add_tex_params(design):
+    up = design.userParameters
+    for name, expr, unit, comment in TEX_FIXED + TEX_CALC:
+        p = up.itemByName(name)
+        if p is None:
+            up.add(name, VI.createByString(expr), unit, comment)
+        else:
+            p.expression = expr
+
+
+def tag_block(design, start, prefix):
+    """Rename the feature items made since `start` to prefix_<n>."""
+    t = design.timeline
+    n = 0
+    for i in range(start, t.count):
+        it = t.item(i)
+        e = it.entity
+        if e is None or isinstance(e, (adsk.fusion.Sketch, adsk.fusion.ConstructionPlane)):
+            continue
+        n += 1
+        it.name = '%s_%d' % (prefix, n)
+    return n
+
+
+def texture(comp, body_names, z0, r_expr, down, tag):
+    design = adsk.fusion.Design.cast(adsk.core.Application.get().activeProduct)
+    bodies = [comp.bRepBodies.itemByName(n) for n in body_names]
+    rmax_cm = 1.5
+    pi = comp.constructionPlanes.createInput()
+    pi.setByOffset(comp.xYConstructionPlane, VI.createByString(z0))
+    plane = comp.constructionPlanes.add(pi)
+    plane.name = 'PLANE_tex_%s' % tag
+    pitch = design.userParameters.itemByName('k_tex_pitch').value
+    out = []
+    for fam, ang in (('A', 45), ('B', 135)):
+        sk = comp.sketches.add(plane)
+        sk.name = 'TEX_%s_%s' % (tag, fam)
+        L = rmax_cm + 0.5
+        circ = sk.sketchCurves.sketchCircles.addByCenterRadius(P3(0, 0, 0), rmax_cm * 0.9)
+        sk.geometricConstraints.addCoincident(circ.centerSketchPoint, sk.originPoint)
+        sk.sketchDimensions.addDiameterDimension(circ, P3(0.5, 0.5, 0)).parameter.expression = '2 * ' + r_expr
+        rect = sk.sketchCurves.sketchLines.addTwoPointRectangle(P3(-L, -0.025, 0), P3(L, 0.025, 0))
+        lines = [rect.item(i) for i in range(4)]
+        vert = [l for l in lines if abs(l.startSketchPoint.geometry.x - l.endSketchPoint.geometry.x) < 1e-6]
+        d1 = sk.sketchDimensions.addDistanceDimension(vert[0].startSketchPoint, vert[0].endSketchPoint, adsk.fusion.DimensionOrientations.VerticalDimensionOrientation, P3(-L - 0.2, 0, 0))
+        d1.parameter.expression = 'k_tex_width'
+        lowpt = vert[0].startSketchPoint if vert[0].startSketchPoint.geometry.y < vert[0].endSketchPoint.geometry.y else vert[0].endSketchPoint
+        d2 = sk.sketchDimensions.addDistanceDimension(sk.originPoint, lowpt, adsk.fusion.DimensionOrientations.VerticalDimensionOrientation, P3(-L - 0.4, 0, 0))
+        d2.parameter.expression = 'k_tex_width / 2'
+        d3 = sk.sketchDimensions.addDistanceDimension(vert[0].startSketchPoint, vert[1].startSketchPoint, adsk.fusion.DimensionOrientations.HorizontalDimensionOrientation, P3(0, -0.3, 0))
+        d3.parameter.expression = '%f mm' % (2 * L * 10)
+        dl = sk.sketchCurves.sketchLines.addByTwoPoints(P3(0, 0, 0), P3(0, 1, 0))
+        dl.isConstruction = True
+        sk.geometricConstraints.addCoincident(dl.startSketchPoint, sk.originPoint)
+        sk.geometricConstraints.addVertical(dl)
+        pin = sk.geometricConstraints.createRectangularPatternInput(lines, adsk.fusion.PatternDistanceType.SpacingPatternDistanceType)
+        pin.setDirectionOne(dl, VI.createByString('c_tex_n'), VI.createByString('k_tex_pitch'))
+        pin.isSymmetricInDirectionOne = True
+        sk.geometricConstraints.addRectangularPattern(pin)
+        m = adsk.core.Matrix3D.create()
+        m.setToRotation(math.radians(ang), adsk.core.Vector3D.create(0, 0, 1), P3(0, 0, 0))
+        mv = adsk.core.ObjectCollection.create()
+        for ln in sk.sketchCurves.sketchLines:
+            mv.add(ln)
+        sk.move(mv, m)
+        R = circ.radius
+        profs = adsk.core.ObjectCollection.create()
+        th = math.radians(ang)
+        for pr in sk.profiles:
+            c = pr.areaProperties(adsk.fusion.CalculationAccuracy.LowCalculationAccuracy).centroid
+            if math.hypot(c.x, c.y) < R * 0.999:
+                yy = -c.x * math.sin(th) + c.y * math.cos(th)
+                k = yy / pitch
+                if abs(k - round(k)) * pitch < 0.02:
+                    profs.add(pr)
+        out.append(profs.count)
+        ei = comp.features.extrudeFeatures.createInput(profs, adsk.fusion.FeatureOperations.CutFeatureOperation)
+        dist = adsk.fusion.DistanceExtentDefinition.create(VI.createByString(DEPTH[fam]))
+        ei.setOneSideExtent(dist, adsk.fusion.ExtentDirections.PositiveExtentDirection if down else adsk.fusion.ExtentDirections.NegativeExtentDirection, VI.createByString(TAPER[fam]))
+        if comp.bRepBodies.count > 1:
+            ei.participantBodies = bodies  # only needed when other bodies share the component
+        comp.features.extrudeFeatures.add(ei).name = 'TEX_cut_%s_%s' % (tag, fam)
+        sk.isVisible = False
+    plane.isLightBulbOn = False
+    return out
+
+
 def run(_context):
     app = adsk.core.Application.get()
-    if TARGET == 'new':
-        app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+    app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
     design = adsk.fusion.Design.cast(app.activeProduct)
-    root = design.rootComponent
-    for o in list(root.occurrences)[::-1]:
-        o.deleteMe()
     ensure(design)
+    add_tex_params(design)
+    for k, v in PARAMS.items():
+        design.userParameters.itemByName(k).expression = v
     V = lambda n: design.userParameters.itemByName(n).value
     assert V('design_depth') >= 0.02 - 1e-9, 'design_depth below 0.2 mm will not print'
     assert V('c_z_lip') < V('c_z_head_in'), 'design_depth too large for this thickness'
@@ -442,70 +559,73 @@ def run(_context):
     for f in ('head', 'tail'):
         if V(f + '_diameter') / 2 > V('c_%s_max_r' % f):
             print('WARNING: %s_diameter capped to %.2f mm' % (f, V('c_%s_max_r' % f) * 20))
-    spacing = V('coin_diameter') + 0.8
-    secs = {False: sections(False), True: sections(True)}
-    made = {}
+    t = design.timeline
+    comp = design.rootComponent.occurrences.addNewComponent(adsk.core.Matrix3D.create()).component
+    b = B(design, comp)
+    secs = sections(True)
+    tex = []
 
-    def new_comp(name, i):
-        m = adsk.core.Matrix3D.create()
-        m.translation = adsk.core.Vector3D.create(i * spacing, 0, 0)
-        occ = root.occurrences.addNewComponent(m)
-        occ.component.name = name
-        return occ.component
+    def art_head(body, engraved):
+        if HEAD_TYPE:
+            s0 = t.count
+            head_art(b, body, HEAD_TYPE, engraved, 'h_' + HEAD_TYPE)
+            tag_block(design, s0, 'ART_head_' + HEAD_TYPE)
 
-    # ---- 1-part: head type x back type, raised head, engraved back ----
-    c = new_comp('1_PART_single', 0)
-    b = B(design, c)
-    names = ['coin_%s_%s' % (h, t) for h in TYPES for t in TYPES]
-    b.copies(b.section('coin', secs[False]['P1']), names)
-    for h in TYPES:
-        for t in TYPES:
-            n = 'coin_%s_%s' % (h, t)
-            head_art(b, c.bRepBodies.itemByName(n), h, False, 'c_%s_%s' % (h, t))
-            back_art_engraved(b, c.bRepBodies.itemByName(n), t, 'c_%s_%s' % (h, t))
-    made[c.name] = c
+    def art_back(body):
+        if BACK_TYPE:
+            s0 = t.count
+            back_art_engraved(b, body, BACK_TYPE, 'b_' + BACK_TYPE)
+            tag_block(design, s0, 'ART_back_' + BACK_TYPE)
 
-    # ---- 2-part: ring-tail per back type + raised heads ----
-    c = new_comp('2_PART_ringtail_head', 1)
-    b = B(design, c)
-    b.copies(b.section('ringtail', secs[True]['P2RT']), ['ringtail_' + t for t in TYPES])
-    for t in TYPES:
-        back_art_engraved(b, c.bRepBodies.itemByName('ringtail_' + t), t, 'rt_' + t)
-    b.copies(raised_head_base(b), ['head_%s_raised' % t for t in TYPES])
-    for t in TYPES:
-        head_art(b, c.bRepBodies.itemByName('head_%s_raised' % t), t, False, 'h_' + t)
-    made[c.name] = c
-
-    # ---- 3-part: one ring, heads and tails, both styles ----
-    c = new_comp('3_PART_tail_ring_head', 2)
-    b = B(design, c)
-    b.section('ring', secs[True]['P3R'])
-    for eng in (False, True):
-        st = 'engraved' if eng else 'raised'
-        b.copies(b.section('head_engraved', secs[True]['HEAD']) if eng else raised_head_base(b), ['head_%s_%s' % (t, st) for t in TYPES])
-        for t in TYPES:
-            head_art(b, c.bRepBodies.itemByName('head_%s_%s' % (t, st)), t, eng, 'h_%s_%s' % (t, st))
-    tnames = ['tail_%s_%s' % (t, st) for st in ('raised', 'engraved') for t in TYPES]
-    b.copies(b.section('tail', secs[False]['TAIL']), tnames)
-    for st in ('raised', 'engraved'):
-        for t in TYPES:
-            n = 'tail_%s_%s' % (t, st)
-            tag = 't_%s_%s' % (t, st)
-            if st == 'engraved':
-                b.combine(c.bRepBodies.itemByName(n), b.disc('k_recess', 'design_depth + ' + EPS, 'c_back_r'), False, 'TAIL_plug_join_' + tag)
-                b.apply(n, 'tail', t, 'k_recess - ' + EPS, 'design_depth + ' + EPS, tag, True, True, 'TAIL_art_cut_' + tag)
+    if COIN_TYPE == '1part':
+        comp.name = '1_PART_single'
+        coin = b.section('coin', sections(False)['P1'])
+        art_head(coin, False)
+        art_back(coin)
+        if HEAD_TEXTURE:
+            tex.append((['coin'], 'c_z_top_r', 'c_tex_r_head_1p', False, 'c1_front'))
+        if BACK_TEXTURE:
+            tex.append((['coin'], '0 mm', 'c_tex_r_back', True, 'c1_back'))
+    elif COIN_TYPE == '2part':
+        comp.name = '2_PART_ringtail_head'
+        rt = b.section('ringtail', secs['P2RT'])
+        art_back(rt)
+        head = raised_head_base(b)
+        head.name = 'head'
+        art_head(head, False)
+        if HEAD_TEXTURE:
+            tex.append((['head'], 'c_z_top_r', 'c_tex_r_head_raised', False, 'h2_raised'))
+        if BACK_TEXTURE:
+            tex.append((['ringtail'], '0 mm', 'c_tex_r_back', True, 'rt2_back'))
+    elif COIN_TYPE == '3part':
+        comp.name = '3_PART_tail_ring_head'
+        b.section('ring', secs['P3R'])
+        eng_h = HEAD_STYLE == 'engraved'
+        head = b.section('head', secs['HEAD']) if eng_h else raised_head_base(b)
+        head.name = 'head'
+        art_head(head, eng_h)
+        tail = b.section('tail', sections(False)['TAIL'])
+        tail.name = 'tail'
+        eng_t = TAIL_STYLE == 'engraved'
+        if BACK_TYPE:
+            s0 = t.count
+            if eng_t:
+                b.combine(tail, b.disc('k_recess', 'design_depth + ' + EPS, 'c_back_r'), False, 'TAIL_plug_join')
+                b.apply('tail', 'tail', BACK_TYPE, 'k_recess - ' + EPS, 'design_depth + ' + EPS, 't_' + BACK_TYPE, True, True, 'TAIL_art_cut')
             else:
-                b.apply(n, 'tail', t, 'k_recess', 'design_depth + ' + EPS, tag, False, True, 'TAIL_art_join_' + tag)
-    addon_tail_ring(b)
-    made[c.name] = c
-
-    # ---- show only a default set ----
-    show = {'coin_sunburst_text', 'ringtail_text', 'head_sunburst_raised', 'ring', 'tail_text_engraved'}
-    for comp in made.values():
-        for body in comp.bRepBodies:
-            body.isVisible = body.name in show
-    for comp in made.values():
-        for body in comp.bRepBodies:
-            bb = body.boundingBox
-            print(comp.name, body.name, 'vol mm3', round(body.volume * 1000, 1), 'lumps', body.lumps.count, 'z mm', round(bb.minPoint.z * 10, 2), round(bb.maxPoint.z * 10, 2))
+                b.apply('tail', 'tail', BACK_TYPE, 'k_recess', 'design_depth + ' + EPS, 't_' + BACK_TYPE, False, True, 'TAIL_art_join')
+            tag_block(design, s0, 'ART_back_' + BACK_TYPE)
+        if not eng_t:
+            addon_tail_ring(b)
+        if HEAD_TEXTURE:
+            tex.append((['head'], 'c_z_top_e' if eng_h else 'c_z_top_r', 'c_tex_r_head_eng' if eng_h else 'c_tex_r_head_raised', False, 'h3_eng' if eng_h else 'h3_raised'))
+        if BACK_TEXTURE:
+            tex.append((['tail'], 'k_recess' if eng_t else 'c_z_lip', 'c_tex_r_tail', True, 't3_eng' if eng_t else 't3_raised'))
+    else:
+        raise ValueError("COIN_TYPE must be '1part', '2part' or '3part'")
+    for names, z0, r, down, tag in tex:
+        print(tag, 'profiles', texture(comp, names, z0, r, down, tag))
+    for body in comp.bRepBodies:
+        print(body.name, 'vol mm3', round(body.volume * 1000, 1), 'lumps', body.lumps.count)
+    print('timeline', t.count, 'bad', [(t.item(i).name, t.item(i).errorOrWarningMessage) for i in range(t.count) if t.item(i).healthState != 0])
     design.activateRootComponent()

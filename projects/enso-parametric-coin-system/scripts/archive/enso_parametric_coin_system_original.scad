@@ -30,8 +30,6 @@
 coin_type = "3part"; // [1part:1-part single body, 2part:2-part ring+tail + head, 3part:3-part tail + ring + head]
 // Which part to output (all = every part of this coin type laid out for printing)
 part = "all"; // [all, ring, head, tail, ringtail, coin]
-// 3-part only. "no" = a "no" ring: circle plus a slanted cross bar that clears a raised head design
-ring_style = "standard"; // [standard:Standard ring, no:"No" ring (circle + slash)]
 // print = laid out flat for printing, assembly = exploded preview
 view = "print"; // [print, assembly]
 
@@ -73,13 +71,6 @@ k_back_rim_width = 1.6;
 k_fit_clearance = 0.1;
 k_snap_interference = 0.16;
 k_snap_axial_play = 0;     // 0 = no click
-// "no" ring
-k_no_lip_width = 3;        // radial width of the front lip
-k_no_lip_t = 0.7;          // lip height above the head top
-k_no_bar_t = 0.5;          // cross bar thickness (hangs down from the lip top)
-k_no_bar_w = 3;            // cross bar width
-k_no_bar_angle = 45;       // slash angle, degrees (45 = "/")
-k_no_bar_clearance = 0.15; // gap left around a raised head design under the bar
 k_tail_side_clearance = 0.05; // 3-part tail centering (raise to 0.10 if too hard to press in)
 k_tail_top_chamfer = 0.2;
 k_disk_gap = 0.1;          // axial slack added to disk_thickness
@@ -153,14 +144,6 @@ P2RT = concat(groove, outer, front, bore, [[Rm, zfd], [0, zfd]]);
 HEAD = [[0, zfi], [Rr - c, zfi], [Rf, zfi + sd], [Rf, zft - sd], [Rr - c, zft], [0, zft]];
 P3R  = concat([[Rl + k_inner_chamfer, 0]], outer, front, bore, [[Rm, zl], [Rl, zl], [Rl, k_inner_chamfer]]);
 TAIL = [[0, zl], [Rt, zl], [Rto, zl + lead], [Rto, zfd - k_tail_top_chamfer], [Rto - k_tail_top_chamfer, zfd], [0, zfd]];
-
-// "no" ring: lip on the front, parts go in from the back, ridge at the bottom
-Rn   = Ro - k_no_lip_width;
-zNt  = zft + k_no_lip_t;                 // lip / bar top
-zNr  = zl + c - k_snap_axial_play;       // ridge top
-P3N  = [[Rn + k_inner_chamfer, zNt], [Ro - k_edge_chamfer, zNt], [Ro, zNt - k_edge_chamfer],
-        [Ro, k_bottom_edge_chamfer], [Ro - k_bottom_edge_chamfer, 0], [Rr + k_inner_chamfer, 0], [Rr, k_inner_chamfer],
-        [Rr, zNr], [Rm, zNr + Rm - Rr], [Rm, zft], [Rn, zft], [Rn, zNt - k_inner_chamfer]];
 
 // ---------------- text on an arc --------------------------------------
 CHARS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
@@ -267,15 +250,7 @@ module head() difference() {
     }
     head_cut();
 }
-// Cross bar; where a raised head design would touch it, the design (grown by the clearance) is cut out of its underside.
-module no_bar() difference() {
-    translate([0, 0, zNt - k_no_bar_t]) linear_extrude(k_no_bar_t)
-        rotate(k_no_bar_angle) square([2 * (Rn + 1), k_no_bar_w], center = true);
-    if (head_raised && head_type != "none")
-        translate([0, 0, zfld - eps]) linear_extrude(design_depth + k_no_bar_clearance + eps)
-            offset(delta = k_no_bar_clearance) head_art_2d();
-}
-module ring_3part() { if (ring_style == "no") { rev(P3N); no_bar(); } else rev(P3R); }
+module ring_3part() rev(P3R);
 module tail_3part() {
     if (!tail_raised) difference() {
         union() { rev(TAIL); translate([0, 0, k_recess]) cylinder(r = U3, h = design_depth + eps); }

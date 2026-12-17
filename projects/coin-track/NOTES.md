@@ -85,3 +85,66 @@ of Track refused transforms -> recreate via addExistingComponent and delete orig
  Spines/rails now y 0..344. Lock tests: rail +x/+z/-z blocked; column held in base via heel (back) + front tabs (through rails).
  Base upper ~105 g (heavy heel). Whole-unit forward tipping on 42 mm deep base still unsolved -> foot/stand/wall mount.
 2026-12-10: removed base socket front tab in front of center spines (only rail end tabs remain).
+2026-12-11: v5 (build_v5.py, own scratch doc, unsaved). Self-contained module that tiles side by side.
+ Base and crown now N x 36.4 wide (72.8 for 2 lanes); base cheeks/front tabs removed, back heel kept.
+ Spines/rails run 12 mm down into the base (356 long) over the same male dovetail; 0.15 click to base (front bumps) and to
+ crown (bumps on stub dovetail top). Same bump pattern on edges and dividers, so seams behave like interiors.
+ Base halves tied by a one-piece lock comb (dovetail keys from the back). Dock mount: two 45deg grooves across the bottom
+ (neck 1.8, depth 1.5, z=-8 and 19) + x-detent dimple per lane in the rear groove.
+ FIX (v4 bug): spring bore was closed by a 0.1 mm skin, springs could not be installed. Bore now opens downward.
+ The 2026-12-11 v4 test export has this defect in its base upper.
+ BRICK option dropped (it no longer ran in v4); a 15-high column needs a split-strip design.
+ Checks (static, coin path, seam, width, locks, mount, assembly sweeps) pass at 1, 2 and 5 lanes. Max flat bridge 4.9 mm;
+ two 1.9 mm triangle ledges under the heel corners. Nothing test-printed yet; click strength is unproven.
+2026-12-11 (review fixes): clicks were defeated by joint play (strip can shift 0.15-0.2, bumps engaged 0.15). Bumps deepened:
+ base click 0.35, crown click 0.56 above the dovetail top, comb 0.51 above groove floor, so about 0.15 stays engaged with the
+ part shoved to the end of its play. New check locks_with_play. Still rigid bumps with no flex member: holding force unproven.
+ Crown: funnel front flare 3.5 -> 2.5, side 0.5 -> 0.4, front chamfer 2.0 -> 1.0 (front wall was a knife edge; sides 0.7).
+ All checks pass at 1, 2, 5 lanes.
+ Deferred minors: sealed r0.65 voids inside rail ends (unused crown dimple), 0.9 mm base walls beside the coin slot, no
+ lead-in on base slots, unused dimples visible on strip fronts, comb plate stands 1.6 proud of the back, gang bar lifts off.
+2026-12-11: v6 (build_v6.py, own scratch doc tagged v6; v5 doc untouched). Design: docs/2026-12-11-v6-top-gate-design.md.
+ One-piece base replaces upper, lower, comb and pegs. Gate rests at y=-0.8 so coins sit level with the base top (all 10 show;
+ 10 coins = 329 of the 332 stack). Gate: 45deg dovetail slide, 23.6 wide, spring tab below, two hook arms flexing sideways in
+ the print layers (about 1.3% strain), tongue with a finger slot (replaces the upturned lip, which could not print with the tab).
+ Gang bar now has ribs that drop into the tongue slots. Assembly: spring in from the top, gate in from the back until the hooks
+ catch (rear face of notch = closed stop, tab hits the end of its slot = open stop). Back heel notched per lane for the gate.
+ Coin slot 34 wide (outer walls 1.2). Base side dovetail grooves (z=-9, 19) take end caps; crown caps peg into rail-end sockets.
+ Caps are left/right mirror parts, fitted at outer ends only; overall width 82.4 for 2 lanes. Rail has a socket at each end.
+ Caps go on before the rails. Checks (static, coin path incl. gate open, level, seam, width, flush, locks, locks with play,
+ crown walls, mount, assembly sweeps) pass at 1, 2 and 5 lanes. Not self-reviewed by a second agent; not printed.
+ Deferred: base is still 30 mm tall (could be about 18 now); dimple pockmarks on strip fronts; crown cap click is a rigid bump.
+2026-12-11: v7 (scripts/build_v7.py, scratch doc tagged v7). Replaces the v6 top gate.
+ A PRESS release is impossible with a straight blade: the pusher follows the blade through the coin channel and holds the coins up
+ (rod top = blade top). A PULL works because the blade leaves toward the user. So: pull handle on top, spring return.
+ Blade (5 wide x 2.4, y -4.3..-1.9) runs in a closed tunnel (5.4 wide, roof 1.6) across the coin slot; coins rest at y=-1.9 (1.9 below top).
+ Neck through a 2.6 slot in the top roof (z 7.8, open at the front), grip fin 7 high. Pull travel 5.4: rear end 1.8 -> 7.2, clear of the slot (2.7-6.8).
+ Stops: closed = blade rear end vs tunnel back wall (0.2 gap), open = post vs plug rib (z 15.4). Compression spring 5 OD x 13.5 in the bore
+ ahead of the blade (rest 13.5, pulled 8.1), seat plate on the blade. Spring plug (per lane) goes in from the front last, rib fills the slot
+ flush to the top; click bump on the plug, dimple in the bore floor (so blade and spring slide in clean).
+ Base is one piece again; no gate guide, hooks, tab path or gang bar. End caps now slide in from the back on two front-to-back
+ dovetails (y=-16.5, -25), blind at the front (z 25.5), click bump at z=22; nothing is exposed on the top. Rails lock the caps against
+ backing out. User accepted the 5.4 mm bridges (tunnel roof, spring bore); slot splits the roof into 1.4 mm ledges.
+ Checks (static, coin path incl. blade pulled, level, seam, width, flush, locks, locks with play, crown walls, mount, tunnel walls,
+ assembly sweeps from the front) pass at 1, 2, 5 lanes. Overhangs: only 5.4 bridges, 4.8 groove roofs, 1.9 heel ledges, 2.0 blade neck underside.
+ Open: plug is held by a rigid click against spring preload (about 0.5 N est.), unproven; blade is retained only by the plug rib (pull it
+ and the plug must be in). Not reviewed by a second agent; not printed.
+2026-12-11: v8 (scripts/build_v8.py, scratch doc tagged v8). Base split horizontally at the blade top (y=-2.4); no plug, no open slot.
+ Reason: handle was 1.5 mm from the coins (no finger room) and v7 needed a plug. Now: lower holds tunnel, spring bore (under the blade bar,
+ closed front wall z=23.7), strip slots, mount grooves; lids are flat 2.4 mm plates over it: a back piece (heel, z<6.5, male dovetails) and a
+ front piece (z>11.15, handle slot). They cannot be one piece: the strip slots cut the lid between them (the lower joins them).
+ Order: spring and blade drop into the lower from above -> lids drop on 3.4 mm behind final, slide forward onto 45deg hook lugs (0.9 high,
+ 3 long, two per lane per lid) -> caps from the back -> strips. After the strips go in they stop the lids sliding back (0.15), so the hooks stay engaged.
+ Handle: post (4 x 2 x 9.4, one width so the lid can drop over it) at z 18.2-20.2, so 11.7 mm of air behind it for fingers; pulled it reaches 25.4.
+ Slot 4.4 wide, closed both ends (z 18.0-25.6, wall 1.4 at the front). Open stop = post at the slot end, which pushes the front lid, so the hooks carry that load.
+ Spring (5 OD, 13.5 free, 8.1 pulled) sits below the bar, seat plate hangs from the bar, front wall of the lower is the fixed end.
+ Coins rest at y=-2.4 (2.4 below the top, was 1.9). Closed stop = bar rear end vs tunnel back wall; pull travel 5.2 (rear end 1.8 -> 7.0, slot ends 6.8).
+ Caps unchanged from v7 (front-to-back dovetails). Tried a cap lip over the lid edge: dropped (leaves a groove at butted sides and thins the lid).
+ Checks as v7 plus lid locks and lid drop-and-slide sweeps; all pass at 1, 2, 5 lanes. Overhangs: pockets in the lid underside 4.9 wide, dock grooves 4.8.
+ Open: lid hooks are rigid, 3 mm long (retention is small, load is mostly the pull stop); blade has no retention except the lid; not reviewed, not printed.
+2026-12-11: v9 (scripts/build_v9.py, scratch doc tagged v9). Back lid removed: it covered nothing (only the 0.9 mm of blade rear and the base top fill).
+ The lower is now solid to the top (y=0) behind the coin slot, with a blade window (z 1.6-3.0, over the tunnel) so the bar drops straight in.
+ One lid left, over the blade/spring only (z>6.8, handle slot), on the same drop-and-slide hooks (one lug pair per lane, z 14). 2 base parts instead of 3.
+ Lid gets 5.6 wide notches (to z 12.1) around the strip male dovetails so it can sit 3.4 behind final while the lower is solid there.
+ All checks pass at 1, 2, 5 lanes (assembly sweeps now test the lid against the full lower). Lid is 3.8 g at 2 lanes, a 2.4 mm plate: thin and flat, prints face-down.
+ Open: same as v8 (rigid 3 mm hooks carry the pull stop; spring spec; no coupon, no second review, not printed).

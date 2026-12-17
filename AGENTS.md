@@ -12,6 +12,8 @@ These are the working rules for any agent (Claude, Codex, etc.) designing or edi
 - **Nozzle and layers:** 0.4 mm nozzle, 0.20 mm layers. Detail must suit that.
   - Minimum wall is 0.8 mm (2 perimeters). Prefer 1.2 mm or more for anything structural or edge-exposed.
   - Minimum feature is about 0.4 mm. Don't design detail smaller than that.
+  - Also on hand: 0.2 mm stainless and 0.6 mm hardened. Design for them only when a project says so (limits in `docs/printer.md`).
+- **Plates and AMS:** Textured PEI, Cool Plate SuperTack and Engineering Plate; AMS 2 Pro connected (4 slots). Details in `docs/printer.md`.
 - **Material:** PLA/PETG by default. Silk PLA is for coins and show pieces only.
 - **Units:** mm everywhere.
 

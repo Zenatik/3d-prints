@@ -75,6 +75,7 @@ artifacts/test-prints/<project>/<YYYY-MM-DD>_<short-desc>/
 projects/_template/          copy this to start a new project
 docs/                        repo-wide notes (printer, Fusion API)
 ```
+- **Keep everything inside the project folder** (owner preference, 2026-12-30): new work puts exports, test prints, coupons and the final 3MF under `projects/<project>/` (for example `exports/`, `test-prints/`), not in the top-level `artifacts/`. The two lines below describe the older layout; follow the project folder when they conflict. Final STLs are unversioned names; the owner builds the final 3MF manually. Delete versioned exports once a project is complete.
 - **Test prints** go to `artifacts/test-prints/...`. Promote to `projects/<project>/prints/` only when the user says a version is final.
 - **Export formats:** every exported part ships as **3MF + STL + STEP**, all in print orientation, centered and on the plate.
   - **3MF** is what you slice. **STL** is the plain mesh. **STEP** is editable CAD for anyone without Fusion.
